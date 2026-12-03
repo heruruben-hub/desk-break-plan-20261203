@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 ENTRY = """Seven-Day Desk-Break Plan (max 5 min/day, no equipment)
 Safety: move gently, never force; stop if dizzy, in pain, or numb.
@@ -11,14 +12,21 @@ Day 6 Back & Breathing (4 min): seated cat-cow 8x, side bends 20s per side, box 
 Day 7 Full Reset (5 min): walk 1 min, gentle neck half-circles 5x, chest opener 30s, rest eyes 20s, 6 slow breaths. Repeat weekly."""
 
 
-def main():
-    text = ENTRY.strip()
+def validate(text: str) -> None:
+    """Guard the plan's structure so a future edit cannot drop a day."""
     assert 1 <= len(text) <= 1000, f"entry length {len(text)} out of range"
-    out_dir = "/output" if os.path.isdir("/output") and os.access("/output", os.W_OK) else "./output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text + "\n")
+    assert "Safety:" in text, "safety note missing"
+    for day in range(1, 8):
+        assert f"Day {day} " in text, f"Day {day} missing"
+
+
+def main() -> None:
+    text = ENTRY.strip()
+    validate(text)
+    out_dir = Path("/output") if os.path.isdir("/output") and os.access("/output", os.W_OK) else Path("./output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "entry.txt"
+    path.write_text(text + "\n", encoding="utf-8")
     print(f"wrote {path} ({len(text)} chars)")
 
 
